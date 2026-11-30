@@ -4,16 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Расписание 4x2</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Rubik:wght@600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg: #ffffff;
-            --text-main: #111111;
-            --text-muted: #76767a;
-            --border: #ececef;
-            --pill-bg: #f3f3f6;
-            --active-bg: #111111;
-            --active-text: #ffffff;
-            --current-row: #f7f7f9;
+            --surface: #f4f4f6;
+            --surface-soft: #f8f8fa;
+            --text: #121214;
+            --muted: #6e6e73;
+            --soft-muted: #9a9aa0;
+            --border: #e6e6ea;
         }
 
         * {
@@ -24,196 +26,295 @@
         }
 
         body {
-            background-color: var(--bg);
-            color: var(--text-main);
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Rubik', 'Nunito', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
             width: 100vw;
+            height: 100vh;
             overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            padding: 12px 14px;
+            padding: 12px;
             user-select: none;
         }
 
-        /* Верхняя панель */
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-bottom: 8px;
-            border-bottom: 1px solid var(--border);
-            flex-shrink: 0;
+        .widget {
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
+            border: 1.5px solid var(--border);
+            border-radius: 24px;
+            padding: 12px 14px;
+            display: grid;
+            grid-template-columns: 1.18fr 0.92fr;
+            gap: 12px;
+            position: relative;
         }
 
-        .day-info {
-            display: flex;
-            align-items: baseline;
-            gap: 8px;
-        }
-
-        .day-title {
-            font-size: 16px;
-            font-weight: 700;
-            letter-spacing: -0.3px;
-        }
-
-        .status-badge {
-            font-size: 11px;
-            font-weight: 500;
-            color: var(--text-muted);
-        }
-
-        .status-badge.live {
-            color: var(--text-main);
-            font-weight: 600;
-        }
-
-        /* Кнопки переключения дней */
-        .days-nav {
-            display: flex;
-            gap: 3px;
-        }
-
-        .day-btn {
-            background: transparent;
-            border: none;
-            color: var(--text-muted);
-            font-size: 11px;
-            font-weight: 600;
-            width: 24px;
-            height: 22px;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-
-        .day-btn:hover {
-            background: var(--pill-bg);
-            color: var(--text-main);
-        }
-
-        .day-btn.active {
-            background: var(--active-bg);
-            color: var(--active-text);
-        }
-
-        /* Список уроков */
-        .lessons-list {
-            flex: 1;
-            overflow-y: auto;
-            margin-top: 6px;
-            padding-right: 2px;
+        /* Левая часть: фокус на текущем / следующем уроке */
+        .main-panel {
             display: flex;
             flex-direction: column;
-            gap: 4px;
-        }
-
-        /* Скрываем стандартный скроллбар, оставляя прокрутку */
-        .lessons-list::-webkit-scrollbar {
-            width: 3px;
-        }
-        .lessons-list::-webkit-scrollbar-thumb {
-            background: #dcdce0;
-            border-radius: 3px;
-        }
-
-        .lesson-row {
-            display: flex;
-            align-items: center;
             justify-content: space-between;
-            padding: 5px 8px;
-            border-radius: 8px;
-            transition: background 0.2s;
-        }
-
-        .lesson-row.current {
-            background-color: var(--current-row);
-            box-shadow: inset 2.5px 0 0 var(--text-main);
-        }
-
-        .lesson-row.passed {
-            opacity: 0.45;
-        }
-
-        .lesson-left {
-            display: flex;
-            align-items: center;
-            gap: 8px;
             min-width: 0;
+            padding: 2px 0;
         }
 
-        .lesson-num {
+        .top-label {
             font-size: 11px;
-            font-weight: 700;
-            color: var(--text-muted);
-            width: 12px;
-            text-align: center;
-            flex-shrink: 0;
-        }
-
-        .lesson-row.current .lesson-num {
-            color: var(--text-main);
-        }
-
-        .lesson-name {
-            font-size: 13px;
-            font-weight: 600;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--muted);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
-        .lesson-right {
+        .hero-row {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 12px;
+            margin: 4px 0;
+            min-width: 0;
+        }
+
+        .hero-icon-box {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
             flex-shrink: 0;
         }
 
-        .lesson-room {
-            font-size: 11px;
-            font-weight: 600;
-            background: var(--pill-bg);
-            color: var(--text-main);
-            padding: 2px 6px;
-            border-radius: 5px;
-        }
-
-        .lesson-time {
-            font-size: 11px;
-            font-weight: 500;
-            color: var(--text-muted);
-            font-variant-numeric: tabular-nums;
-            width: 72px;
-            text-align: right;
-        }
-
-        .empty-state {
-            height: 100%;
+        .hero-meta {
+            min-width: 0;
             display: flex;
             flex-direction: column;
+            gap: 4px;
+        }
+
+        .hero-title {
+            font-size: 21px;
+            font-weight: 800;
+            line-height: 1.08;
+            letter-spacing: -0.02em;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .hero-room {
+            display: inline-flex;
+            align-items: center;
+            width: fit-content;
+            background: var(--text);
+            color: var(--bg);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            letter-spacing: 0.01em;
+        }
+
+        .bottom-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .day-caption {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .day-caption strong {
+            color: var(--text);
+            font-weight: 800;
+        }
+
+        /* Точки переключения дней как в референсе */
+        .dots {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            height: 12px;
+        }
+
+        .dot-btn {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            border: none;
+            background: #d4d4da;
+            cursor: pointer;
+            padding: 0;
+            transition: all 0.2s ease;
+        }
+
+        .dot-btn:hover {
+            background: #9a9aa0;
+        }
+
+        .dot-btn.active {
+            width: 18px;
+            background: var(--text);
+        }
+
+        /* Правая карточка: ДАЛЬШЕ */
+        .next-card {
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            gap: 8px;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .next-header {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--muted);
+            flex-shrink: 0;
+        }
+
+        .next-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+
+        .next-list::-webkit-scrollbar {
+            width: 2px;
+        }
+
+        .next-list::-webkit-scrollbar-thumb {
+            background: #d5d5dc;
+            border-radius: 2px;
+        }
+
+        .next-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .next-mini-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 8px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            display: flex;
             align-items: center;
             justify-content: center;
-            color: var(--text-muted);
             font-size: 13px;
-            font-weight: 500;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .next-info {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.15;
+        }
+
+        .next-name {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .next-sub {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--muted);
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .end-day-box {
+            margin: auto 0;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+            line-height: 1.35;
         }
     </style>
 </head>
 <body>
+    <div class="widget" id="widget">
+        <div class="main-panel">
+            <div class="top-label" id="topLabel">СЛЕДУЮЩИЙ УРОК</div>
 
-    <div class="header">
-        <div class="day-info">
-            <span class="day-title" id="dayTitle">Понедельник</span>
-            <span class="status-badge" id="statusBadge"></span>
+            <div class="hero-row">
+                <div class="hero-icon-box" id="heroIcon">📘</div>
+                <div class="hero-meta">
+                    <div class="hero-title" id="heroTitle">Алгебра</div>
+                    <div class="hero-room" id="heroRoom">каб. 205 • 8:50</div>
+                </div>
+            </div>
+
+            <div class="bottom-bar">
+                <div class="day-caption" id="dayCaption">
+                    <strong>Понедельник</strong> <span>• 7 уроков</span>
+                </div>
+                <div class="dots" id="dots" title="Переключить день"></div>
+            </div>
         </div>
-        <div class="days-nav" id="daysNav"></div>
+
+        <div class="next-card">
+            <div class="next-header">ДАЛЬШЕ</div>
+            <div class="next-list" id="nextList"></div>
+        </div>
     </div>
 
-    <div class="lessons-list" id="lessonsList"></div>
-
     <script>
+        const ICONS = {
+            "РОВ": "🇷🇺",
+            "Алгебра": "➗",
+            "Химия": "🧪",
+            "Физика": "⚡",
+            "Физкультура": "🏃",
+            "Рус. язык": "✍️",
+            "Литература": "📖",
+            "Черчение": "📐",
+            "География": "🌍",
+            "Геометрия": "📏",
+            "ОБЗР": "🛡️",
+            "Обществознание": "⚖️",
+            "Биология": "🌿",
+            "Англ. язык": "🇬🇧",
+            "Информатика": "💻",
+            "История": "🏛️",
+            "Вер.стат.": "🎲",
+            "ИКН": "🎭",
+            "РМГ": "🎶"
+        };
+
         const scheduleData = {
             1: {
                 name: "Понедельник",
@@ -289,118 +390,150 @@
             }
         };
 
-        let selectedDay = new Date().getDay();
-        if (selectedDay === 0) selectedDay = 1; // В воскресенье показываем понедельник
+        const nowInit = new Date();
+        let selectedDay = nowInit.getDay() === 0 ? 1 : nowInit.getDay();
 
-        function timeToMinutes(timeStr) {
-            const [h, m] = timeStr.split(':').map(Number);
+        function toMin(str) {
+            const [h, m] = str.split(":").map(Number);
             return h * 60 + m;
         }
 
-        function renderNav() {
-            const nav = document.getElementById('daysNav');
-            nav.innerHTML = '';
+        function cleanTime(str) {
+            return str.replace(/^0/, "");
+        }
+
+        function formatRoom(room) {
+            return /^\d+$/.test(room) ? `каб. ${room}` : room;
+        }
+
+        function getIcon(name) {
+            return ICONS[name] || "📘";
+        }
+
+        function renderDots() {
+            const dotsEl = document.getElementById("dots");
+            dotsEl.innerHTML = "";
             for (let d = 1; d <= 6; d++) {
-                const btn = document.createElement('button');
-                btn.className = `day-btn ${d === selectedDay ? 'active' : ''}`;
-                btn.textContent = scheduleData[d].short;
-                btn.onclick = () => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = `dot-btn ${d === selectedDay ? "active" : ""}`;
+                btn.title = `${scheduleData[d].name} (${scheduleData[d].short})`;
+                btn.addEventListener("click", () => {
                     selectedDay = d;
-                    renderAll();
-                };
-                nav.appendChild(btn);
+                    renderWidget();
+                });
+                dotsEl.appendChild(btn);
             }
         }
 
-        function renderLessons() {
-            const dayObj = scheduleData[selectedDay];
-            const list = document.getElementById('lessonsList');
-            const title = document.getElementById('dayTitle');
-            const badge = document.getElementById('statusBadge');
+        function renderWidget() {
+            renderDots();
 
-            title.textContent = dayObj.name;
-            list.innerHTML = '';
+            const dayObj = scheduleData[selectedDay];
+            const lessons = dayObj.lessons;
+
+            const topLabel = document.getElementById("topLabel");
+            const heroIcon = document.getElementById("heroIcon");
+            const heroTitle = document.getElementById("heroTitle");
+            const heroRoom = document.getElementById("heroRoom");
+            const dayCaption = document.getElementById("dayCaption");
+            const nextList = document.getElementById("nextList");
 
             const now = new Date();
             const realDay = now.getDay();
-            const currentMinutes = now.getHours() * 60 + now.getMinutes();
-            const isToday = (realDay === selectedDay);
+            const curMin = now.getHours() * 60 + now.getMinutes();
+            const isToday = realDay === selectedDay;
 
-            let statusText = dayObj.note || `${dayObj.lessons.length} ур.`;
-            let isLive = false;
-            let activeElement = null;
+            let heroIndex = 0;
+            let statusLabel = "СЛЕДУЮЩИЙ УРОК";
 
-            dayObj.lessons.forEach((lesson, idx) => {
-                const startMin = timeToMinutes(lesson.start);
-                const endMin = timeToMinutes(lesson.end);
+            if (isToday) {
+                const activeIdx = lessons.findIndex(l => curMin >= toMin(l.start) && curMin <= toMin(l.end));
+                const upcomingIdx = lessons.findIndex(l => curMin < toMin(l.start));
 
-                const row = document.createElement('div');
-                row.className = 'lesson-row';
+                if (activeIdx !== -1) {
+                    heroIndex = activeIdx;
+                    const left = toMin(lessons[activeIdx].end) - curMin;
+                    statusLabel = `СЕЙЧАС • ${left} МИН`;
+                } else if (upcomingIdx !== -1) {
+                    heroIndex = upcomingIdx;
+                    statusLabel = "СЛЕДУЮЩИЙ УРОК";
+                } else {
+                    // Все уроки на сегодня закончились — показываем первый урок следующего дня
+                    const nextDay = selectedDay === 6 ? 1 : selectedDay + 1;
+                    const nextDayObj = scheduleData[nextDay];
+                    const firstNext = nextDayObj.lessons[0];
 
-                if (isToday) {
-                    if (currentMinutes >= startMin && currentMinutes <= endMin) {
-                        row.classList.add('current');
-                        const leftMin = endMin - currentMinutes;
-                        statusText = `Идёт урок • ${leftMin} мин`;
-                        isLive = true;
-                        activeElement = row;
-                    } else if (currentMinutes > endMin) {
-                        row.classList.add('passed');
-                    } else if (
-                        idx > 0 &&
-                        currentMinutes > timeToMinutes(dayObj.lessons[idx - 1].end) &&
-                        currentMinutes < startMin
-                    ) {
-                        row.classList.add('current');
-                        const breakMin = startMin - currentMinutes;
-                        statusText = `Перемена • через ${breakMin} мин`;
-                        isLive = true;
-                        activeElement = row;
-                    } else if (idx === 0 && currentMinutes < startMin) {
-                        activeElement = row;
-                    }
+                    topLabel.textContent = "УРОКИ ЗАВЕРШЕНЫ";
+                    heroIcon.textContent = getIcon(firstNext.name);
+                    heroTitle.textContent = firstNext.name;
+                    heroRoom.textContent = `${formatRoom(firstNext.room)} • ${cleanTime(firstNext.start)}`;
+                    dayCaption.innerHTML = `<strong>${dayObj.name}</strong> <span>• дальше ${nextDayObj.short}</span>`;
+
+                    nextList.innerHTML = nextDayObj.lessons.slice(1, 3).map(l => `
+                        <div class="next-item">
+                            <div class="next-mini-icon">${getIcon(l.name)}</div>
+                            <div class="next-info">
+                                <div class="next-name">${l.name}</div>
+                                <div class="next-sub">${cleanTime(l.start)} • ${formatRoom(l.room)}</div>
+                            </div>
+                        </div>
+                    `).join("");
+                    return;
                 }
-
-                // Убираем ведущий ноль в отображении начала для компактности (8:00 - 8:40)
-                const cleanStart = lesson.start.replace(/^0/, '');
-                const cleanEnd = lesson.end.replace(/^0/, '');
-
-                row.innerHTML = `
-                    <div class="lesson-left">
-                        <span class="lesson-num">${lesson.num}</span>
-                        <span class="lesson-name">${lesson.name}</span>
-                    </div>
-                    <div class="lesson-right">
-                        <span class="lesson-room">${lesson.room}</span>
-                        <span class="lesson-time">${cleanStart}–${cleanEnd}</span>
-                    </div>
-                `;
-                list.appendChild(row);
-            });
-
-            if (realDay === 0 && selectedDay === 1) {
-                statusText = "Завтра";
+            } else if (realDay === 0 && selectedDay === 1) {
+                statusLabel = "ЗАВТРА • 1 УРОК";
+            } else {
+                statusLabel = `${dayObj.short.toUpperCase()} • 1 УРОК`;
             }
 
-            badge.textContent = statusText;
-            badge.className = `status-badge ${isLive ? 'live' : ''}`;
+            const mainLesson = lessons[heroIndex];
+            const upcomingLessons = lessons.slice(heroIndex + 1);
 
-            // Автопрокрутка к текущему/следующему уроку
-            if (activeElement) {
-                setTimeout(() => {
-                    activeElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }, 50);
+            topLabel.textContent = statusLabel;
+            heroIcon.textContent = getIcon(mainLesson.name);
+            heroTitle.textContent = mainLesson.name;
+            heroRoom.textContent = `${formatRoom(mainLesson.room)} • ${cleanTime(mainLesson.start)}–${cleanTime(mainLesson.end)}`;
+
+            const extraNote = dayObj.note ? ` • ${dayObj.note}` : ` • ${lessons.length} ур.`;
+            dayCaption.innerHTML = `<strong>${dayObj.name}</strong><span>${extraNote}</span>`;
+
+            if (upcomingLessons.length === 0) {
+                nextList.innerHTML = `<div class="end-day-box">Это последний урок на день</div>`;
+            } else {
+                nextList.innerHTML = upcomingLessons.map(l => `
+                    <div class="next-item">
+                        <div class="next-mini-icon">${getIcon(l.name)}</div>
+                        <div class="next-info">
+                            <div class="next-name">${l.name}</div>
+                            <div class="next-sub">${cleanTime(l.start)} • ${formatRoom(l.room)}</div>
+                        </div>
+                    </div>
+                `).join("");
             }
         }
 
-        function renderAll() {
-            renderNav();
-            renderLessons();
-        }
+        // Поддержка свайпа влево/вправо по виджету для смены дня
+        let touchStartX = 0;
+        const widgetEl = document.getElementById("widget");
+        widgetEl.addEventListener("touchstart", (e) => {
+            touchStartX = e.changedTouches[0].clientX;
+        }, { passive: true });
 
-        renderAll();
-        // Обновляем статус каждую минуту
-        setInterval(renderLessons, 30000);
+        widgetEl.addEventListener("touchend", (e) => {
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            if (Math.abs(dx) > 40) {
+                if (dx < 0) {
+                    selectedDay = selectedDay === 6 ? 1 : selectedDay + 1;
+                } else {
+                    selectedDay = selectedDay === 1 ? 6 : selectedDay - 1;
+                }
+                renderWidget();
+            }
+        }, { passive: true });
+
+        renderWidget();
+        setInterval(renderWidget, 30000);
     </script>
 </body>
 </html>
